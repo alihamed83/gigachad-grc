@@ -15,14 +15,24 @@ A comprehensive, modular, containerized Governance, Risk, and Compliance (GRC) p
 
 ## 🚀 Try It Now
 
-**Option 1: One-Click Local Demo** (requires Docker)
+**One Command to Rule Them All:**
 ```bash
 git clone https://github.com/YOUR_ORG/gigachad-grc.git
 cd gigachad-grc
-./scripts/start-demo.sh
+./init.sh
 ```
 
-**Option 2: Browser-Based Demo** (no installation)
+The interactive script handles everything: environment setup, dependencies, Docker services, and database initialization.
+
+**Quick Options:**
+```bash
+./init.sh demo    # One-click demo (explore the platform)
+./init.sh dev     # Set up for local development
+./init.sh docker  # All services via Docker
+make help         # See all available commands
+```
+
+**Or try in your browser** (no installation):
 
 [![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/YOUR_ORG/gigachad-grc)
 
@@ -777,69 +787,57 @@ Infrastructure Layer:
 - Docker and Docker Compose
 - Node.js 20+ (for local development)
 
-### Running with Docker
+### The Easy Way (Recommended)
 
-1. Clone the repository:
 ```bash
 git clone https://github.com/your-org/gigachad-grc.git
 cd gigachad-grc
+./init.sh demo
 ```
 
-2. Copy environment file:
+This single command:
+- Generates secure secrets and creates `.env`
+- Starts all infrastructure (PostgreSQL, Redis, Keycloak, MinIO)
+- Builds and starts all backend services
+- Starts the frontend and opens your browser
+
+**Login**: Click "Dev Login" - no password needed!
+
+### Using Make
+
 ```bash
+make demo      # One-click demo
+make dev       # Development setup  
+make up        # Start containers
+make down      # Stop containers
+make logs      # View logs
+make help      # See all commands
+```
+
+### Manual Setup
+
+If you prefer manual control:
+
+```bash
+# 1. Create environment
 cp env.example .env
+
+# 2. Start infrastructure
+docker compose up -d postgres redis keycloak minio
+
+# 3. Start services
+docker compose up -d
+
+# 4. Access the app
+open http://localhost:3000
 ```
 
-3. Start all services:
-```bash
-docker-compose up -d
-```
+### Access Points
 
-4. Run database migrations and seed data:
-```bash
-docker-compose exec controls npm run prisma:migrate
-docker-compose exec frameworks npm run seed
-```
-
-5. Access the application:
-- Frontend: http://localhost:3000
-- Keycloak Admin: http://localhost:8080 (admin/admin)
-- Traefik Dashboard: http://localhost:8090
-- MinIO Console: http://localhost:9001 (minioadmin/minioadminpassword)
-
-### Local Development
-
-1. Start infrastructure services:
-```bash
-docker-compose up -d postgres redis keycloak minio
-```
-
-2. Install dependencies:
-```bash
-# Shared library
-cd services/shared && npm install && npm run build && cd ../..
-
-# Controls service
-cd services/controls && npm install && cd ../..
-
-# Frameworks service
-cd services/frameworks && npm install && cd ../..
-
-# Frontend
-cd frontend && npm install && cd ..
-```
-
-3. Run services:
-```bash
-# Terminal 1 - Controls service
-cd services/controls && npm run start:dev
-
-# Terminal 2 - Frameworks service
-cd services/frameworks && npm run start:dev
-
-# Terminal 3 - Frontend
-cd frontend && npm run dev
-```
+- **Frontend**: http://localhost:3000 (or :5173 in dev)
+- **Keycloak Admin**: http://localhost:8080 (admin/admin)
+- **API Docs**: http://localhost:3001/api/docs
+- **MinIO Console**: http://localhost:9001
 
 ## Production Readiness & Resilience
 

@@ -1,22 +1,22 @@
 # GigaChad GRC - Quick Start Guide
 
-Get up and running with GigaChad GRC in under 10 minutes.
+Get up and running with GigaChad GRC in **one command**.
 
 ---
 
 ## 🚀 Just Want to Try It?
 
-**Skip the setup!** Use our one-click demo to explore the platform immediately:
-
 ```bash
 git clone https://github.com/YOUR_ORG/gigachad-grc.git
 cd gigachad-grc
-./scripts/start-demo.sh
+./init.sh demo
 ```
 
-Or try it in your browser with [Gitpod](https://gitpod.io/#https://github.com/YOUR_ORG/gigachad-grc) (no install required).
+That's it! The script handles everything: environment setup, Docker containers, database initialization, and opens your browser.
 
-➡️ See the [Demo & Sandbox Guide](./DEMO.md) for full details on demo features and sample data.
+**Or try it in your browser** (no install required):
+
+[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/YOUR_ORG/gigachad-grc)
 
 ---
 
@@ -26,158 +26,140 @@ Or try it in your browser with [Gitpod](https://gitpod.io/#https://github.com/YO
 - **Node.js** (v18+) - [Download](https://nodejs.org/)
 - **Git** - [Download](https://git-scm.com/)
 
-## 1. Clone the Repository
+---
+
+## Three Ways to Start
+
+### Option 1: Interactive (Recommended for First Time)
 
 ```bash
-git clone https://github.com/your-org/gigachad-grc.git
-cd gigachad-grc
+./init.sh
 ```
 
-## 2. Start Infrastructure
+The script will ask what you want to do:
+- **Demo Mode** - One-click demo with sample data
+- **Dev Mode** - Set up for local development
+- **Docker Only** - Start all services in containers
+- **Reset** - Clean slate
 
-Start PostgreSQL, Redis, and Keycloak:
+### Option 2: One-Liner Commands
 
 ```bash
-docker compose up -d postgres redis keycloak
+# Demo mode - explore the platform
+./init.sh demo
+
+# Development mode - sets up local environment
+./init.sh dev
+
+# Docker only - all services in containers
+./init.sh docker
 ```
 
-Wait for services to be healthy:
+### Option 3: Using Make (if you prefer)
 
 ```bash
-docker compose ps
-# All services should show "healthy" or "running"
+make demo    # Start demo
+make dev     # Development setup
+make help    # See all commands
 ```
 
-## 3. Initialize Database
+---
+
+## What Each Mode Does
+
+### Demo Mode (`./init.sh demo`)
+
+Perfect for exploring the platform:
+
+1. ✅ Creates `.env` with secure secrets
+2. ✅ Starts PostgreSQL, Redis, Keycloak, MinIO
+3. ✅ Starts all 6 backend services
+4. ✅ Starts the frontend
+5. ✅ Opens your browser
+
+**Login**: Click "Dev Login" - no password needed!
+
+### Development Mode (`./init.sh dev`)
+
+For contributors and developers:
+
+1. ✅ Creates `.env` with secure secrets
+2. ✅ Installs all npm dependencies (8 directories)
+3. ✅ Generates Prisma clients
+4. ✅ Starts infrastructure (PostgreSQL, Redis, Keycloak, MinIO)
+
+Then start services manually:
 
 ```bash
-# Run initialization scripts
-docker exec -i grc-postgres psql -U grc_user -d gigachad_grc < database/init/01-init.sql
-docker exec -i grc-postgres psql -U grc_user -d gigachad_grc < database/init/02-soft-delete-migration.sql
-docker exec -i grc-postgres psql -U grc_user -d gigachad_grc < database/init/03-database-enums.sql
-docker exec -i grc-postgres psql -U grc_user -d gigachad_grc < database/init/04-junction-tables.sql
-docker exec -i grc-postgres psql -U grc_user -d gigachad_grc < database/init/05-notification-configuration.sql
-docker exec -i grc-postgres psql -U grc_user -d gigachad_grc < database/init/10-employee-compliance.sql
-docker exec -i grc-postgres psql -U grc_user -d gigachad_grc < database/init/11-performance-indexes.sql
-```
-
-## 4. Install Dependencies
-
-```bash
-# Root dependencies
-npm install
-
-# Service dependencies (run in parallel for speed)
-cd services/shared && npm install && cd ../..
-cd services/controls && npm install && npx prisma generate && cd ../..
-cd services/frameworks && npm install && npx prisma generate && cd ../..
-cd services/policies && npm install && npx prisma generate && cd ../..
-cd services/tprm && npm install && npx prisma generate && cd ../..
-cd services/trust && npm install && npx prisma generate && cd ../..
-cd services/audit && npm install && npx prisma generate && cd ../..
-
-# Frontend dependencies
-cd frontend && npm install && cd ..
-```
-
-## 5. Configure Environment
-
-### Backend Services
-
-Each service uses environment variables. For local development, the defaults work:
-
-| Variable | Default | Description |
-|----------|---------|-------------|
-| DATABASE_URL | `postgresql://grc_user:grc_password@localhost:5432/gigachad_grc` | PostgreSQL connection |
-| REDIS_URL | `redis://localhost:6379` | Redis connection |
-| NODE_ENV | `development` | Environment |
-
-### Frontend
-
-Create `frontend/.env.local`:
-
-```bash
-# For development with auth bypass
-VITE_ENABLE_DEV_AUTH=true
-VITE_API_URL=
-VITE_KEYCLOAK_URL=http://localhost:8080
-VITE_KEYCLOAK_REALM=gigachad-grc
-VITE_KEYCLOAK_CLIENT_ID=grc-frontend
-```
-
-## 6. Start Services
-
-### Option A: Docker (Recommended)
-
-```bash
-# Start all services
-docker compose up -d
-
-# View logs
-docker compose logs -f
-```
-
-### Option B: Local Development
-
-Open multiple terminals:
-
-```bash
-# Terminal 1: Controls service
+# Terminal 1 - Backend
 cd services/controls && npm run start:dev
 
-# Terminal 2: Frameworks service
-cd services/frameworks && npm run start:dev
-
-# Terminal 3: Frontend
+# Terminal 2 - Frontend  
 cd frontend && npm run dev
 ```
 
-## 7. Access the Application
+### Docker Mode (`./init.sh docker`)
+
+Everything containerized:
+
+1. ✅ Creates `.env` with secure secrets
+2. ✅ Starts all infrastructure
+3. ✅ Builds and starts all services
+
+---
+
+## Access Points
 
 | Service | URL | Credentials |
 |---------|-----|-------------|
-| **Frontend** | http://localhost:3000 | Dev Login (click "Dev Login" button) |
+| **Frontend** | http://localhost:3000 | Click "Dev Login" |
+| **API Docs** | http://localhost:3001/api/docs | - |
 | **Keycloak Admin** | http://localhost:8080 | admin / admin |
-| **API Health** | http://localhost:3001/api/health | - |
+| **MinIO Console** | http://localhost:9001 | minioadmin / (see .env) |
+| **Grafana** | http://localhost:3003 | admin / admin |
 
-## 8. Seed Sample Data (Optional)
+---
 
-```bash
-cd scripts
-npm install
-npx ts-node seed-database.ts
-```
+## Loading Demo Data
 
-This creates:
-- Sample controls
-- Sample risks
-- Sample evidence
-- Demo user
+Once running:
+
+1. Click your profile icon (top-right)
+2. Go to **Settings → Organization**
+3. Scroll to **Demo Data** section
+4. Click **Load Demo Data**
+
+This creates sample controls, risks, frameworks, and evidence.
+
+---
 
 ## Common Commands
 
+Using Make:
+
 ```bash
-# Start everything
-docker compose up -d
-
-# Stop everything
-docker compose down
-
-# View logs
-docker compose logs -f [service-name]
-
-# Rebuild a service
-docker compose up -d --build [service-name]
-
-# Reset database
-docker compose down -v
-docker compose up -d postgres
-# Re-run init scripts from step 3
+make up        # Start containers
+make down      # Stop containers
+make logs      # View logs (or: make logs s=controls)
+make ps        # Show container status
+make clean     # Stop and remove volumes
+make reset     # Full reset (removes everything)
 ```
+
+Using Docker Compose:
+
+```bash
+docker compose up -d              # Start all
+docker compose down               # Stop all
+docker compose logs -f controls   # View logs
+docker compose ps                 # Status
+```
+
+---
 
 ## Troubleshooting
 
-### Port already in use
+### Port Already in Use
 
 ```bash
 # Find what's using the port
@@ -187,34 +169,40 @@ lsof -i :3000
 kill -9 <PID>
 ```
 
-### Database connection failed
+### Database Connection Failed
 
 ```bash
-# Check PostgreSQL is running
+# Check if PostgreSQL is running
 docker compose ps postgres
 
 # Test connection
-docker exec grc-postgres pg_isready
+docker compose exec postgres pg_isready -U grc
 ```
 
-### Services can't connect to each other
-
-When running locally (not Docker), services use localhost. In Docker, use service names:
+### Reset Everything
 
 ```bash
-# Local: localhost:5432
-# Docker: postgres:5432
+./init.sh reset
 ```
+
+This removes:
+- All Docker containers and volumes
+- All `node_modules` directories
+- The `.env` file
+
+---
 
 ## Next Steps
 
-1. **Explore the UI** - Navigate through Controls, Risks, Evidence
+1. **Explore the UI** - Navigate Controls, Risks, Evidence
 2. **Import a framework** - Go to Frameworks and import SOC 2 or ISO 27001
-3. **Read the docs** - Check `/docs` folder for detailed guides
+3. **Read the docs** - Check the `/docs` folder for detailed guides
+
+---
 
 ## Getting Help
 
 - 📖 [Full Documentation](./docs/)
-- 🐛 [Troubleshooting Guide](./docs/TROUBLESHOOTING.md)
-- 🚀 [Production Deployment](./docs/PRODUCTION_DEPLOYMENT.md)
-
+- 🐛 [Troubleshooting Guide](./TROUBLESHOOTING.md)
+- 🚀 [Production Deployment](./PRODUCTION_DEPLOYMENT.md)
+- 💬 [GitHub Discussions](../../discussions)
