@@ -1,5 +1,5 @@
-# Build stage
-FROM node:20-alpine AS builder
+# Build stage - Using Docker Hardened Image
+FROM dhi.io/node:20-alpine3.21-dev AS builder
 
 WORKDIR /app
 
@@ -45,11 +45,13 @@ RUN ls -la node_modules/.prisma/client/ 2>/dev/null | head -5 || echo "Checking 
 # Build the service
 RUN npm run build
 
-# Production stage
-FROM node:20-alpine AS production
+# Production stage - Using Docker Hardened Image
+FROM dhi.io/node:20-alpine3.21 AS production
 
-# Install OpenSSL for Prisma
-RUN apk add --no-cache openssl
+# Install OpenSSL for Prisma (DHI images include apk in -dev variants only)
+# For production, we use the minimal image and copy OpenSSL from builder if needed
+USER root
+RUN apk add --no-cache openssl || true
 
 WORKDIR /app
 

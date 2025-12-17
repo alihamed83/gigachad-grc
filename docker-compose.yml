@@ -26,10 +26,10 @@ services:
       - no-new-privileges:true
 
   # ===========================================
-  # Database - PostgreSQL (Official Docker Image)
+  # Database - PostgreSQL (Docker Hardened Image)
   # ===========================================
   postgres:
-    image: postgres:16-alpine
+    image: dhi.io/postgres:16-alpine3.21
     container_name: grc-postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-grc}
@@ -52,10 +52,10 @@ services:
       retries: 5
 
   # ===========================================
-  # Cache & Message Queue - Redis (Official Docker Image)
+  # Cache & Message Queue - Redis (Docker Hardened Image)
   # ===========================================
   redis:
-    image: redis:7-alpine
+    image: dhi.io/redis:7-alpine3.21
     container_name: grc-redis
     command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-redis_secret}
     ports:

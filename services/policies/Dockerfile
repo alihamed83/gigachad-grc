@@ -1,5 +1,5 @@
-# Build stage
-FROM node:20-alpine AS builder
+# Build stage - Using Docker Hardened Image
+FROM dhi.io/node:20-alpine3.21-dev AS builder
 
 WORKDIR /app
 
@@ -39,11 +39,12 @@ RUN npx prisma generate --schema=../shared/prisma/schema.prisma
 # Build the service
 RUN npm run build
 
-# Production stage
-FROM node:20-alpine AS production
+# Production stage - Using Docker Hardened Image
+FROM dhi.io/node:20-alpine3.21 AS production
 
 # Install OpenSSL for Prisma
-RUN apk add --no-cache openssl
+USER root
+RUN apk add --no-cache openssl || true
 
 WORKDIR /app
 

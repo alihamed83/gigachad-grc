@@ -1,5 +1,5 @@
-# Build stage
-FROM node:20-alpine AS builder
+# Build stage - Using Docker Hardened Image
+FROM dhi.io/node:20-alpine3.21-dev AS builder
 
 WORKDIR /app
 
@@ -14,8 +14,8 @@ RUN npm install --include=dev
 COPY frontend/ ./
 RUN npm run build
 
-# Production stage
-FROM nginx:alpine AS production
+# Production stage - Using Docker Hardened Image
+FROM dhi.io/nginx:1.27-alpine3.21 AS production
 
 # Copy built assets
 COPY --from=builder /app/dist /usr/share/nginx/html
