@@ -2,7 +2,7 @@
 # Runs automated backups on a configurable schedule
 # Using Docker Hardened Image
 
-FROM dhi.io/alpine:3.21
+FROM public.ecr.aws/docker/library/alpine:3.21
 
 # Install required packages
 RUN apk add --no-cache \
@@ -45,8 +45,8 @@ echo "Remote backup: ${DR_REMOTE_BACKUP_ENABLED:-false}"
 
 # Update timezone if specified
 if [ -n "$TZ" ]; then
-    ln -snf /usr/share/zoneinfo/$TZ /etc/localtime
-    echo $TZ > /etc/timezone
+ln -snf /usr/share/zoneinfo/$TZ /etc/localtime
+echo $TZ > /etc/timezone
 fi
 
 # Substitute environment variables in crontab
@@ -69,6 +69,6 @@ VOLUME ["/backups"]
 # Health check - verify cron is running and recent backup exists
 HEALTHCHECK --interval=1h --timeout=10s --start-period=5s --retries=1 \
     CMD pgrep crond > /dev/null && \
-        (find /backups -name "backup-*.tar.gz" -mtime -2 | grep -q . || echo "Warning: No recent backup")
+    (find /backups -name "backup-*.tar.gz" -mtime -2 | grep -q . || echo "Warning: No recent backup")
 
 ENTRYPOINT ["/app/entrypoint.sh"]

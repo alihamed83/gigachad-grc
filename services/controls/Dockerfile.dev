@@ -1,14 +1,25 @@
 # Using Docker Hardened Image for development
-FROM dhi.io/node:20-alpine3.21-dev
+FROM public.ecr.aws/docker/library/node:20-alpine
 
 WORKDIR /app
 
-# Install dependencies
-COPY package*.json ./
+# Copy shared library
+COPY services/shared/package*.json ./services/shared/
+
+# Copy service package files
+COPY services/controls/package*.json ./services/controls/
+
+# Install shared dependencies
+WORKDIR /app/services/shared
 RUN npm install
 
-# Copy source
-COPY . .
+# Install service dependencies
+WORKDIR /app/services/controls
+RUN npm install
+
+# Copy source (files not ignored by .dockerignore)
+COPY services/shared ./services/shared
+COPY services/controls ./services/controls
 
 # Generate Prisma client
 RUN npm run prisma:generate

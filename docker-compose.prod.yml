@@ -5,7 +5,7 @@ services:
   # API Gateway - Traefik (Official Docker Image)
   # ===========================================
   traefik:
-    image: traefik:v3.0
+    image: public.ecr.aws/docker/library/traefik:v3.0
     container_name: grc-traefik
     command:
       - "--api.dashboard=false"
@@ -47,7 +47,7 @@ services:
         max-size: "10m"
         max-file: "3"
     healthcheck:
-      test: ["CMD", "traefik", "healthcheck", "--ping"]
+      test: [ "CMD", "traefik", "healthcheck", "--ping" ]
       interval: 10s
       timeout: 5s
       retries: 3
@@ -65,7 +65,7 @@ services:
   # Database - PostgreSQL (Official Docker Image)
   # ===========================================
   postgres:
-    image: dhi.io/postgres:16-alpine3.21
+    image: public.ecr.aws/docker/library/postgres:16-alpine
     container_name: grc-postgres
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
@@ -100,7 +100,7 @@ services:
         max-size: "10m"
         max-file: "3"
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -119,18 +119,10 @@ services:
   # Cache & Message Queue - Redis (Official Docker Image)
   # ===========================================
   redis:
-    image: dhi.io/redis:7-alpine3.21
+    image: public.ecr.aws/docker/library/redis:7-alpine
     container_name: grc-redis
     command: >
-      redis-server
-      --appendonly yes
-      --requirepass ${REDIS_PASSWORD}
-      --maxmemory ${REDIS_MAX_MEMORY:-512mb}
-      --maxmemory-policy allkeys-lru
-      --save 900 1
-      --save 300 10
-      --save 60 10000
-      --loglevel ${REDIS_LOG_LEVEL:-warning}
+      redis-server --appendonly yes --requirepass ${REDIS_PASSWORD} --maxmemory ${REDIS_MAX_MEMORY:-512mb} --maxmemory-policy allkeys-lru --save 900 1 --save 300 10 --save 60 10000 --loglevel ${REDIS_LOG_LEVEL:-warning}
     volumes:
       - redis_data:/data
     networks:
@@ -138,9 +130,9 @@ services:
     restart: always
     security_opt:
       - no-new-privileges:true
-    cap_drop:
-      - ALL
-    read_only: true
+    # cap_drop:
+    #   - ALL
+    # read_only: true
     tmpfs:
       - /tmp
     logging:
@@ -149,7 +141,7 @@ services:
         max-size: "10m"
         max-file: "3"
     healthcheck:
-      test: ["CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping"]
+      test: [ "CMD", "redis-cli", "-a", "${REDIS_PASSWORD}", "ping" ]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -173,7 +165,10 @@ services:
     environment:
       # Database
       KC_DB: postgres
-      KC_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      # KC_DB_URL: jdbc:postgresql://postgres:5432/${POSTGRES_DB}
+      KC_DB_URL_HOST: postgres
+      KC_DB_URL_DATABASE: ${POSTGRES_DB}
+      KC_DB_URL_PORT: 5432
       KC_DB_USERNAME: ${POSTGRES_USER}
       KC_DB_PASSWORD: ${POSTGRES_PASSWORD}
       KC_DB_POOL_INITIAL_SIZE: ${KC_DB_POOL_INITIAL_SIZE:-5}
@@ -197,7 +192,7 @@ services:
 
       # Performance
       KC_CACHE: ispn
-      KC_CACHE_STACK: kubernetes
+      # KC_CACHE_STACK: kubernetes
 
       # Logging
       KC_LOG_LEVEL: ${KC_LOG_LEVEL:-info}
@@ -229,15 +224,15 @@ services:
     restart: always
     security_opt:
       - no-new-privileges:true
-    cap_drop:
-      - ALL
+    # cap_drop:
+    #   - ALL
     logging:
       driver: "json-file"
       options:
         max-size: "10m"
         max-file: "3"
     healthcheck:
-      test: ["CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080 && echo -e 'GET /auth/health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && cat <&3 | grep -q '200 OK'"]
+      test: [ "CMD-SHELL", "exec 3<>/dev/tcp/127.0.0.1/8080 && echo -e 'GET /auth/health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n' >&3 && cat <&3 | grep -q '200 OK'" ]
       interval: 30s
       timeout: 10s
       retries: 5
@@ -255,7 +250,7 @@ services:
   # Object Storage - MinIO (Official MinIO Image)
   # ===========================================
   minio:
-    image: minio/minio:latest
+    image: quay.io/minio/minio:latest
     container_name: grc-minio
     command: server /data --console-address ":9001"
     environment:
@@ -296,7 +291,7 @@ services:
         max-size: "10m"
         max-file: "3"
     healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      test: [ "CMD", "curl", "-f", "http://localhost:9000/minio/health/live" ]
       interval: 30s
       timeout: 20s
       retries: 3
@@ -374,7 +369,7 @@ services:
         max-size: "10m"
         max-file: "3"
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3001/health"]
+      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3001/health" ]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -452,7 +447,7 @@ services:
         max-size: "10m"
         max-file: "3"
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3002/health"]
+      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3002/health" ]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -529,7 +524,7 @@ services:
         max-size: "10m"
         max-file: "3"
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3004/health"]
+      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3004/health" ]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -608,7 +603,7 @@ services:
         max-size: "10m"
         max-file: "3"
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3005/health"]
+      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3005/health" ]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -687,7 +682,7 @@ services:
         max-size: "10m"
         max-file: "3"
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3006/health"]
+      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3006/health" ]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -767,7 +762,7 @@ services:
         max-size: "10m"
         max-file: "3"
     healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3007/health"]
+      test: [ "CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://localhost:3007/health" ]
       interval: 30s
       timeout: 10s
       retries: 3
@@ -837,12 +832,12 @@ networks:
     internal: true
     ipam:
       config:
-        - subnet: 172.20.0.0/16
+        - subnet: 172.28.0.0/16
   grc-dmz:
     driver: bridge
     ipam:
       config:
-        - subnet: 172.21.0.0/16
+        - subnet: 172.29.0.0/16
 
 volumes:
   postgres_data:

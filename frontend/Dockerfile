@@ -1,5 +1,5 @@
 # Build stage - Using Docker Hardened Image
-FROM dhi.io/node:20-alpine3.21-dev AS builder
+FROM public.ecr.aws/docker/library/node:20-alpine AS builder
 
 WORKDIR /app
 
@@ -15,7 +15,7 @@ COPY frontend/ ./
 RUN npm run build
 
 # Production stage - Using Docker Hardened Image
-FROM dhi.io/nginx:1.27-alpine3.21 AS production
+FROM public.ecr.aws/docker/library/nginx:1.27-alpine AS production
 
 # Copy built assets
 COPY --from=builder /app/dist /usr/share/nginx/html
